@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sorpresa para pechocha 💖</title>
+  <style>
+    :root{
+      --bg1: #fce9ff;
+      --bg2: #e6f7ff;
+      --accent1: #ff7ab6;
+      --accent2: #ffd28a;
+      --text: #2b2b2b;
+      --soft: rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family: "Helvetica Neue", Arial, sans-serif;background: linear-gradient(180deg, var(--bg1), var(--bg2)); color:var(--text)}
+    .stage{
+      position:relative;
+      width:100%;
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      padding-bottom:6vh;
+    }
+
+    /* Background decorative shapes that appear slowly */
+    .decor {
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+    }
+    .sun, .cloud, .tree, .flower {
+      opacity:0;
+      transform: translateY(20px) scale(0.98);
+      transition: all 900ms ease;
+    }
+    .sun.show, .cloud.show, .tree.show, .flower.show {
+      opacity:1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Ground / park */
+    .ground {
+      position:absolute;
+      left:0; right:0;
+      bottom:0;
+      height:35vh;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), #c1f7d8 20%, #8fe0b8 100%);
+      border-top-left-radius:40% 40px;
+      border-top-right-radius:40% 40px;
+      box-shadow: 0 -10px 60px rgba(0,0,0,0.08) inset;
+    }
+
+    /* Path */
+    .path {
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:6vh;
+      width:60%;
+      height:10vh;
+      background: radial-gradient(ellipse at center, #ffd, #ffe7b8 60%, transparent 61%);
+      border-radius:50px;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));
+      z-index:3;
+    }
+
+    /* Park elements */
+    .park-left, .park-right {
+      position:absolute;
+      bottom:6vh;
+      width:20%;
+      height:26vh;
+      z-index:2;
+    }
+    .park-left{ left:4%; }
+    .park-right{ right:4%; transform:scaleX(-1); }
+
+    /* Siluetas (SVG wrapper) */
+    .walkers {
+      position:absolute;
+      bottom: 9vh;
+      left: -25%; /* start off-screen */
+      z-index:5;
+      width:22%;
+      min-width:220px;
+      max-width:320px;
+      transition: left 0.9s linear;
+      will-change:left;
+    }
+
+    /* when walking, we animate legs via svg animation classes */
+    .walker-svg { width:100%; height:auto; display:block; }
+
+    /* final message box (hidden until arrival) */
+    .message-box {
+      position: absolute;
+      bottom: 35%;
+      left: 50%;
+      transform: translate(-50%, 10px) scale(0.96);
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+      border-radius:18px;
+      padding:22px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      text-align:center;
+      max-width:80%;
+      opacity:0;
+      transition: all 700ms ease;
+      z-index:10;
+    }
+    .message-box.show {
+      opacity:1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .message-box h2{
+      margin:0 0 8px 0;
+      font-size:1.6rem;
+      color:var(--accent1);
+    }
+    .message-box p{
+      margin:0;
+      font-size:1.15rem;
+      color:var(--text);
+      line-height:1.4;
+    }
+
+    /* Cute floating hearts when arrived */
+    .final-hearts {
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:11;
+      opacity:0;
+      transition:opacity 600ms ease;
+    }
+    .final-hearts.show { opacity:1; }
+
+    .heart {
+      position:absolute;
+      width:18px;height:18px;
+      transform:rotate(45deg);
+      background:var(--accent1);
+      border-radius:3px;
+      opacity:0.95;
+      animation: rise 4s linear infinite;
+    }
+    @keyframes rise{
+      0%{ transform: translateY(0) rotate(45deg) scale(0.9); opacity:1}
+      80%{ opacity:0.9 }
+      100%{ transform: translateY(-140vh) rotate(45deg) scale(1.2); opacity:0 }
+    }
+
+    /* Responsive tweaks */
+    @media (max-width:700px){
+      .walkers{ left:-40%; width:36%; min-width:140px }
+      .message-box{ bottom:40% }
+      .park-left, .park-right{ height:22vh }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <!-- Decorative background shapes -->
+    <svg class="decor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <!-- sun -->
+      <g class="sun" id="sun" transform="translate(80,12)">
+        <circle r="8" cx="0" cy="0" fill="#ffdd7a"></circle>
+      </g>
+
+      <!-- clouds -->
+      <g class="cloud" id="cloud1" transform="translate(12,14)">
+        <ellipse cx="0" cy="0" rx="8" ry="4" fill="#fff"></ellipse>
+        <ellipse cx="4" cy="-1.5" rx="5" ry="3" fill="#fff"></ellipse>
+      </g>
+      <g class="cloud" id="cloud2" transform="translate(50,10)">
+        <ellipse cx="0" cy="0" rx="6" ry="3.5" fill="#fff"></ellipse>
+        <ellipse cx="3" cy="-1" rx="4" ry="2.5" fill="#fff"></ellipse>
+      </g>
+
+      <!-- trees (simple stylized) -->
+      <g class="tree" id="treeL" transform="translate(10,70)">
+        <rect x="-1" y="0" width="2" height="6" fill="#8d6e63" rx="0.2"></rect>
+        <circle cx="0" cy="-2.2" r="3.2" fill="#7fe6a3"></circle>
+      </g>
+      <g class="tree" id="treeR" transform="translate(90,72)">
+        <rect x="-1" y="0" width="2" height="6" fill="#8d6e63" rx="0.2"></rect>
+        <circle cx="0" cy="-2.2" r="3.2" fill="#ffd1e8"></circle>
+      </g>
+
+      <!-- small flowers -->
+      <g class="flower" id="flowers" transform="translate(50,86)">
+        <circle cx="-6" cy="0" r="0.45" fill="#ff7ab6"></circle>
+        <circle cx="-3.5" cy="0.3" r="0.35" fill="#ffd28a"></circle>
+        <circle cx="0" cy="0" r="0.4" fill="#a3d8ff"></circle>
+      </g>
+    </svg>
+
+    <!-- Ground / park -->
+    <div class="ground" aria-hidden="true"></div>
+    <div class="path" aria-hidden="true"></div>
+
+    <div class="park-left" aria-hidden="true">
+      <!-- left tree (SVG) -->
+      <svg viewBox="0 0 100 200" class="tree show" style="width:100%; height:100%;">
+        <rect x="46" y="120" width="8" height="40" fill="#8d6e63" rx="2"></rect>
+        <circle cx="50" cy="92" r="44" fill="#c4f0c8"></circle>
+      </svg>
+    </div>
+    <div class="park-right" aria-hidden="true">
+      <!-- right tree -->
+      <svg viewBox="0 0 100 200" class="tree show" style="width:100%; height:100%;">
+        <rect x="46" y="120" width="8" height="40" fill="#8d6e63" rx="2"></rect>
+        <circle cx="50" cy="92" r="44" fill="#ffdce8"></circle>
+      </svg>
+    </div>
+
+    <!-- Walkers (SVG silhouettes) -->
+    <div class="walkers" id="walkers" aria-hidden="true">
+      <!-- simple cute silhouettes holding hands -->
+      <svg class="walker-svg" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet">
+        <!-- ground shadow -->
+        <ellipse cx="100" cy="102" rx="64" ry="8" fill="rgba(0,0,0,0.06)"></ellipse>
+
+        <!-- person left (you) -->
+        <g id="leftPerson" transform="translate(40,20)">
+          <circle cx="0" cy="10" r="10" fill="#2b2b2b"></circle>
+          <!-- body -->
+          <rect x="-6" y="20" width="12" height="28" rx="6" fill="#2b2b2b"></rect>
+          <!-- leg -->
+          <rect x="-6" y="48" width="5" height="22" rx="3" fill="#2b2b2b" class="legA"></rect>
+          <rect x="1" y="48" width="5" height="22" rx="3" fill="#2b2b2b" class="legB"></rect>
+          <!-- arm reaching -->
+          <rect x="6" y="26" width="16" height="4" rx="2" fill="#2b2b2b" transform="rotate(15 6 26)"></rect>
+        </g>
+
+        <!-- person right (her) -->
+        <g id="rightPerson" transform="translate(90,18)">
+          <circle cx="0" cy="10" r="9" fill="#2b2b2b"></circle>
+          <path d="M-7,22 q7, -2 14,0 v24 q-7,4 -14,0 z" fill="#2b2b2b"></path>
+          <rect x="-6" y="48" width="5" height="22" rx="3" fill="#2b2b2b" class="legC"></rect>
+          <rect x="1" y="48" width="5" height="22" rx="3" fill="#2b2b2b" class="legD"></rect>
+          <!-- arm holding left person's hand -->
+          <rect x="-18" y="26" width="18" height="4" rx="2" fill="#2b2b2b" transform="rotate(-6 -18 26)"></rect>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Message box (user will write message inside the <div id="userMessage">) -->
+    <div class="message-box" id="messageBox" role="dialog" aria-live="polite">
+      <h2>Mi lindam pechocha, quiero que sepas, que eres la mejor novia del mundom, estoy muy agradecido de estar contigo, eres alguien demasida
+        especial para mi, eres importante, eres unica. Mi corazon esta muy enamorado de ti, de ti sonrisa, de tu carita, de todo de tim, 
+        eres demasiada hermosa, eres mi hermosam, te amo mushisisisiisisimom💖.</h2>
+      <p id="userMessage"><!-- ESCRIBE TU MENSAJE AQUÍ --></p>
+    </div>
+
+    <!-- hearts that float after arrival -->
+    <div class="final-hearts" id="finalHearts" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    // --- Entrance timings for background elements (appear poco a poco) ---
+    const showOrder = [
+      {id: 'sun', delay: 300},
+      {id: 'cloud1', delay: 700},
+      {id: 'cloud2', delay: 1000},
+      {id: 'flowers', delay: 1400},
+      {id: 'treeL', delay: 1700},
+      {id: 'treeR', delay: 1700},
+      // show park SVG trees (they already had "show" inlined but we'll ensure)
+    ];
+
+    showOrder.forEach(item => {
+      const el = document.getElementById(item.id);
+      if(el) setTimeout(()=> el.classList.add('show'), item.delay);
+    });
+
+    // --- Walk animation: move the .walkers container from left to center path ---
+    const walkers = document.getElementById('walkers');
+    const messageBox = document.getElementById('messageBox');
+    const finalHearts = document.getElementById('finalHearts');
+
+    // make legs "walk" by toggling heights/positions
+    function animateLegs() {
+      // simple CSS-free leg animation via transform changes
+      const leftLegs = document.querySelectorAll('.legA, .legB, .legC, .legD');
+      let t = 0;
+      setInterval(() => {
+        leftLegs.forEach((leg, i) => {
+          const phase = (t + i*0.3) % 1;
+          const offset = Math.sin(phase * Math.PI*2) * 6; // leg movement
+          leg.style.transform = `translateY(${offset}px)`;
+        });
+        t += 0.12;
+      }, 90);
+    }
+    animateLegs();
+
+    // initiate walk after small delay
+    setTimeout(() => startWalk(), 1400);
+
+    function startWalk() {
+      // We'll step the walkers across by changing `left` in stages to simulate walking
+      const stage = document.getElementById('stage');
+      const totalSteps = [
+        {left: '-15%', time: 1200},
+        {left: '6%', time: 1600},
+        {left: '18%', time: 1600},
+        {left: '30%', time: 1200},
+      ];
+      let i = 0;
+      function nextStep(){
+        if(i >= totalSteps.length){
+          arrive();
+          return;
+        }
+        const step = totalSteps[i];
+        walkers.style.transition = 'left ' + (step.time/1000) + 's linear';
+        walkers.style.left = step.left;
+        i++;
+        setTimeout(nextStep, step.time + 80);
+      }
+      nextStep();
+    }
+
+    function arrive(){
+      // place walkers slightly to the right for a "center" arrival
+      walkers.style.left = '38%';
+      // show message box and hearts
+      setTimeout(()=> {
+        messageBox.classList.add('show');
+        spawnHearts(12);
+        finalHearts.classList.add('show');
+      }, 420);
+    }
+
+    // spawn some floating hearts with random positions
+    function spawnHearts(n){
+      const container = finalHearts;
+      const colors = ['#ff7ab6','#ffd28a','#9be7ff','#c0ffd9'];
+      for(let i=0;i<n;i++){
+        const d = document.createElement('div');
+        d.className = 'heart';
+        const left = Math.random()*80 + 10;
+        const size = 10 + Math.random()*18;
+        d.style.left = left + '%';
+        d.style.bottom = (10 + Math.random()*20) + 'vh';
+        d.style.width = size + 'px';
+        d.style.height = size + 'px';
+        d.style.background = colors[Math.floor(Math.random()*colors.length)];
+        const delay = Math.random()*2;
+        d.style.animationDelay = delay + 's';
+        d.style.borderRadius = Math.max(2, size*0.15) + 'px';
+        container.appendChild(d);
+      }
+    }
+
+    // Accessibility: if JS disabled, make message box visible (in case)
+    document.documentElement.classList.remove('no-js');
+
+    // ---- Helpful instructions for you (visible in console) ----
+    console.log("Instrucciones: reemplaza el contenido dentro del elemento con id='userMessage' por tu mensaje personalizado.");
+  </script>
+</body>
+</html>
